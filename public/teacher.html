@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Teacher Dashboard</title>
+
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+    }
+
+    .navbar {
+        text-align: center;
+        font-size: 30px;
+        padding: 20px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(12px);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 10px;
+        border: none;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(45deg, #ff7a18, #ff512f);
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.03);
+        opacity: 0.9;
+    }
+
+    .subject-item {
+        background: rgba(255,255,255,0.12);
+        padding: 12px;
+        border-radius: 10px;
+        margin-top: 10px;
+        transition: 0.2s;
+    }
+
+    .subject-item:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    .theory { background: #3498db; }
+    .lab { background: #e67e22; }
+
+    h2 {
+        margin-bottom: 10px;
+    }
+    .switch-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.switch-btn:hover {
+    background: rgba(255,255,255,0.4);
+    transform: scale(1.05);
+}
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">📘 Teacher Dashboard</div>
+<div class="switch-btn" onclick="goToStudent()">🎓 Student</div>
+<div class="container">
+
+<!-- ADD SUBJECT -->
+<div class="card">
+<h2>Add Subject</h2>
+
+<input id="name" placeholder="Subject Name">
+<input id="teacher" placeholder="Teacher Name">
+<input id="credits" type="number" placeholder="Credits">
+
+<select id="type">
+  <option value="THEORY">Theory</option>
+  <option value="LAB">Lab</option>
+</select>
+
+<button onclick="add()">Save Subject</button>
+</div>
+
+<!-- SUBJECT LIST -->
+<div class="card">
+<h2>Saved Subjects</h2>
+<div id="list"></div>
+</div>
+
+</div>
+
+<script>
+function goToStudent() {
+    window.location.href = "student.html";
+}
+// 🔥 SAME OLD WORKING FUNCTION
+async function add() {
+
+  const subject = {
+    name: document.getElementById("name").value,
+    teacher: document.getElementById("teacher").value,
+    credits: Number(document.getElementById("credits").value),
+    type: document.getElementById("type").value
+  };
+
+  if (!subject.name || !subject.teacher || !subject.credits) {
+      alert("⚠️ Fill all fields");
+      return;
+  }
+
+  await fetch("/add-subject", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(subject)
+  });
+
+  clearInputs();
+  loadSubjects();
+}
+
+// CLEAR INPUTS
+function clearInputs() {
+    name.value = "";
+    teacher.value = "";
+    credits.value = "";
+}
+
+// LOAD SUBJECTS
+async function loadSubjects() {
+
+  let subjects = await fetch("/subjects").then(r => r.json());
+
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  subjects.forEach(sub => {
+    list.innerHTML += `
+      <div class="subject-item">
+        <b>${sub.name}</b> (${sub.teacher})
+        <span class="badge ${sub.type === 'LAB' ? 'lab' : 'theory'}">
+          ${sub.type}
+        </span>
+        | Credits: ${sub.credits}
+      </div>
+    `;
+  });
+}
+
+// INIT
+loadSubjects();
+
+</script>
+
+</body>
+</html>

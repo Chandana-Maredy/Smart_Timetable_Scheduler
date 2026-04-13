@@ -1,0 +1,26 @@
+[
+  {
+    "name": "dsa",
+    "teacher": "anjali",
+    "credits": 5,
+    "type": "THEORY"
+  },
+  {
+    "name": "coa",
+    "teacher": "vishwas",
+    "credits": 4,
+    "type": "THEORY"
+  },
+  {
+    "name": "coa",
+    "teacher": "vishwas",
+    "credits": 4,
+    "type": "LAB"
+  },
+  {
+    "name": "DAA",
+    "teacher": "aki",
+    "credits": 4,
+    "type": "THEORY"
+  }
+]

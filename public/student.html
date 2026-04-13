@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Timetable</title>
+
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+    }
+
+    .navbar {
+        text-align: center;
+        font-size: 30px;
+        padding: 20px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+        text-align: center;
+    }
+
+    select, button {
+        padding: 10px 16px;
+        border-radius: 10px;
+        margin: 10px;
+        border: none;
+        font-size: 14px;
+    }
+
+    button {
+        background: #ff7a18;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #ff512f;
+        transform: scale(1.05);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(12px);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    th, td {
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 14px;
+        text-align: center;
+    }
+
+    th {
+        background: rgba(0,0,0,0.3);
+        font-weight: bold;
+    }
+
+    td {
+        transition: 0.2s;
+    }
+
+    td:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* SUBJECT CARD */
+    .subject {
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .subject small {
+        display: block;
+        font-size: 11px;
+        opacity: 0.8;
+    }
+
+    .subject:hover {
+        transform: scale(1.05);
+    }
+
+    /* COLORS */
+    .c1 { background: #ff7a18; }
+    .c2 { background: #2ecc71; }
+    .c3 { background: #3498db; }
+    .c4 { background: #9b59b6; }
+    .c5 { background: #f1c40f; color: black; }
+
+    .free {
+        color: #bbb;
+        font-style: italic;
+    }
+
+    /* LOADING */
+    .loading {
+        margin-top: 20px;
+        font-size: 16px;
+        color: #ddd;
+    }
+    .switch-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.switch-btn:hover {
+    background: rgba(255,255,255,0.4);
+    transform: scale(1.05);
+}
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">📅 Weekly Timetable</div>
+<div class="switch-btn" onclick="goToTeacher()">👩‍🏫 Teacher</div>
+<div class="container">
+
+<select id="section">
+  <option value="CSE-A">CSE-A</option>
+  <option value="CSE-B">CSE-B</option>
+  <option value="CSE-C">CSE-C</option>
+</select>
+
+<button onclick="generate()">Generate</button>
+
+<div id="loading" class="loading"></div>
+
+<table id="table"></table>
+
+</div>
+
+<script>
+function goToTeacher() {
+    window.location.href = "teacher.html";
+}
+const colorMap = {};
+let colorIndex = 1;
+
+function getColor(subject) {
+    if (!colorMap[subject]) {
+        colorMap[subject] = "c" + ((colorIndex++ % 5) + 1);
+    }
+    return colorMap[subject];
+}
+
+async function generate() {
+
+    document.getElementById("loading").innerText = "⏳ Generating timetable...";
+
+    let res = await fetch("/generate");
+    let data = await res.json();
+
+    if (!data.length) {
+        document.getElementById("loading").innerText = "";
+        alert("⚠️ Add subjects first!");
+        return;
+    }
+
+    render(data);
+
+    document.getElementById("loading").innerText = "✅ Generated successfully!";
+}
+
+function render(data) {
+
+    let table = document.getElementById("table");
+    table.innerHTML = "";
+
+    let days = ["Mon","Tue","Wed","Thu","Fri"];
+    let slots = data[0].length;
+
+    let header = "<tr><th>Slot</th>";
+    days.forEach(d => header += `<th>${d}</th>`);
+    header += "</tr>";
+
+    table.innerHTML += header;
+
+    for (let s = 0; s < slots; s++) {
+
+        let row = `<tr><td><b>${s+1}</b></td>`;
+
+        for (let d = 0; d < 5; d++) {
+
+            let sub = data[d][s];
+
+            row += `<td>${
+                sub && sub.name
+    ? `<div class="subject ${getColor(sub.name)}">
+         ${sub.name}
+         <small>${sub.teacher}</small>
+       </div>`
+    : `<span class="free">FREE</span>`
+            }</td>`;
+        }
+
+        row += "</tr>";
+        table.innerHTML += row;
+    }
+}
+
+</script>
+
+</body>
+</html>
